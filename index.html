@@ -1,0 +1,514 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>小小閱讀家打卡牆 📚</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Microsoft JhengHei', Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .header {
+            text-align: center;
+            color: white;
+            margin-bottom: 30px;
+        }
+
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .header p {
+            font-size: 1.1em;
+            opacity: 0.9;
+        }
+
+        .notice {
+            background: rgba(255, 255, 255, 0.2);
+            color: white;
+            padding: 10px 15px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            text-align: center;
+            font-size: 0.9em;
+        }
+
+        .add-card {
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            margin-bottom: 30px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+
+        .add-card h2 {
+            color: #667eea;
+            margin-bottom: 20px;
+            font-size: 1.5em;
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            color: #333;
+            font-weight: bold;
+        }
+
+        .form-group input,
+        .form-group textarea {
+            width: 100%;
+            padding: 10px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 1em;
+            transition: border-color 0.3s;
+        }
+
+        .form-group input:focus,
+        .form-group textarea:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .form-group textarea {
+            resize: vertical;
+            min-height: 80px;
+        }
+
+        .btn-submit {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 12px 30px;
+            border: none;
+            border-radius: 25px;
+            font-size: 1em;
+            cursor: pointer;
+            transition: transform 0.2s;
+            font-weight: bold;
+        }
+
+        .btn-submit:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-submit:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        .loading {
+            text-align: center;
+            color: white;
+            padding: 20px;
+            font-size: 1.2em;
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+
+        .stat-card {
+            background: white;
+            padding: 20px;
+            border-radius: 15px;
+            text-align: center;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+
+        .stat-card .number {
+            font-size: 2.5em;
+            font-weight: bold;
+            color: #667eea;
+            margin-bottom: 5px;
+        }
+
+        .stat-card .label {
+            color: #666;
+            font-size: 0.9em;
+        }
+
+        .cards-wall {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 20px;
+        }
+
+        .reading-card {
+            background: white;
+            border-radius: 15px;
+            padding: 20px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            transition: transform 0.3s, box-shadow 0.3s;
+            animation: slideIn 0.5s ease-out;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .reading-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #f0f0f0;
+        }
+
+        .reader-info {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .reader-name {
+            font-weight: bold;
+            color: #667eea;
+            font-size: 1.2em;
+        }
+
+        .class-name {
+            font-size: 0.85em;
+            color: #999;
+            margin-top: 2px;
+        }
+
+        .date {
+            color: #999;
+            font-size: 0.9em;
+        }
+
+        .book-title {
+            font-size: 1.1em;
+            font-weight: bold;
+            color: #333;
+            margin-bottom: 10px;
+        }
+
+        .book-info {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 10px;
+            flex-wrap: wrap;
+        }
+
+        .info-tag {
+            background: #f0f0f0;
+            padding: 5px 10px;
+            border-radius: 15px;
+            font-size: 0.85em;
+            color: #666;
+        }
+
+        .comment {
+            color: #555;
+            line-height: 1.6;
+            margin-top: 10px;
+        }
+
+        .badge {
+            display: inline-block;
+            background: linear-gradient(135deg, #ffd700 0%, #ffed4e 100%);
+            color: #333;
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 0.85em;
+            font-weight: bold;
+            margin-top: 10px;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: white;
+        }
+
+        .empty-state h3 {
+            font-size: 1.5em;
+            margin-bottom: 10px;
+        }
+
+        @media (max-width: 768px) {
+            .header h1 {
+                font-size: 2em;
+            }
+
+            .cards-wall {
+                grid-template-columns: 1fr;
+            }
+
+            .stats {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media (max-width: 480px) {
+            .header h1 {
+                font-size: 1.5em;
+            }
+
+            .add-card {
+                padding: 20px;
+            }
+
+            .stats {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>📚 小小閱讀家打卡牆 📚</h1>
+            <p>記錄每一次閱讀的美好時光</p>
+        </div>
+
+        <div class="notice">
+            ☁️ 所有資料已自動儲存到雲端，所有使用者都可以看到大家的閱讀記錄！
+        </div>
+
+        <div class="add-card">
+            <h2>✨ 新增閱讀打卡</h2>
+            <form id="checkInForm">
+                <div class="form-group">
+                    <label>班級 *</label>
+                    <input type="text" id="className" required placeholder="例如：三年甲班">
+                </div>
+                <div class="form-group">
+                    <label>小讀者姓名 *</label>
+                    <input type="text" id="readerName" required placeholder="請輸入你的名字">
+                </div>
+                <div class="form-group">
+                    <label>書名 *</label>
+                    <input type="text" id="bookTitle" required placeholder="你讀了什麼書？">
+                </div>
+                <div class="form-group">
+                    <label>作者</label>
+                    <input type="text" id="author" placeholder="作者是誰？">
+                </div>
+                <div class="form-group">
+                    <label>閱讀頁數</label>
+                    <input type="number" id="pages" min="1" placeholder="讀了幾頁？">
+                </div>
+                <div class="form-group">
+                    <label>閱讀心得</label>
+                    <textarea id="comment" placeholder="分享你的閱讀心得吧！"></textarea>
+                </div>
+                <button type="submit" class="btn-submit" id="submitBtn">📝 打卡送出</button>
+            </form>
+        </div>
+
+        <div class="stats">
+            <div class="stat-card">
+                <div class="number" id="totalCards">0</div>
+                <div class="label">總打卡次數</div>
+            </div>
+            <div class="stat-card">
+                <div class="number" id="totalPages">0</div>
+                <div class="label">總閱讀頁數</div>
+            </div>
+            <div class="stat-card">
+                <div class="number" id="totalReaders">0</div>
+                <div class="label">閱讀小夥伴</div>
+            </div>
+        </div>
+
+        <div id="loadingIndicator" class="loading" style="display: none;">
+            載入中...
+        </div>
+
+        <div id="cardsContainer" class="cards-wall"></div>
+    </div>
+
+    <script>
+        let checkIns = [];
+        const STORAGE_KEY = 'reading-checkins-data';
+
+        // 檢查儲存功能是否可用
+        const hasStorage = typeof window.storage !== 'undefined';
+
+        async function loadCheckIns() {
+            if (!hasStorage) {
+                console.log('雲端儲存功能不可用');
+                checkIns = [];
+                renderCards();
+                updateStats();
+                return;
+            }
+
+            try {
+                document.getElementById('loadingIndicator').style.display = 'block';
+                
+                const result = await window.storage.get(STORAGE_KEY, true);
+                
+                if (result && result.value) {
+                    checkIns = JSON.parse(result.value);
+                    checkIns.sort((a, b) => new Date(b.timestamp) - new Date(a.timestamp));
+                } else {
+                    checkIns = [];
+                }
+                
+                renderCards();
+                updateStats();
+            } catch (error) {
+                console.log('載入資料:', error);
+                checkIns = [];
+                renderCards();
+                updateStats();
+            } finally {
+                document.getElementById('loadingIndicator').style.display = 'none';
+            }
+        }
+
+        async function saveAllCheckIns() {
+            if (!hasStorage) {
+                console.log('雲端儲存功能不可用');
+                return false;
+            }
+
+            try {
+                await window.storage.set(STORAGE_KEY, JSON.stringify(checkIns), true);
+                return true;
+            } catch (error) {
+                console.error('儲存失敗:', error);
+                alert('儲存失敗，請稍後再試');
+                return false;
+            }
+        }
+
+        function renderCards() {
+            const container = document.getElementById('cardsContainer');
+            
+            if (checkIns.length === 0) {
+                container.innerHTML = `
+                    <div class="empty-state">
+                        <div style="font-size: 5em;">📖</div>
+                        <h3>還沒有打卡記錄</h3>
+                        <p>快來分享你的閱讀時光吧！</p>
+                    </div>
+                `;
+                return;
+            }
+
+            container.innerHTML = checkIns.map(checkIn => `
+                <div class="reading-card">
+                    <div class="card-header">
+                        <div class="reader-info">
+                            <span class="reader-name">${escapeHtml(checkIn.readerName)}</span>
+                            <span class="class-name">${escapeHtml(checkIn.className)}</span>
+                        </div>
+                        <span class="date">${checkIn.date}</span>
+                    </div>
+                    <div class="book-title">📕 ${escapeHtml(checkIn.bookTitle)}</div>
+                    <div class="book-info">
+                        ${checkIn.author ? `<span class="info-tag">✍️ ${escapeHtml(checkIn.author)}</span>` : ''}
+                        ${checkIn.pages ? `<span class="info-tag">📄 ${checkIn.pages} 頁</span>` : ''}
+                    </div>
+                    ${checkIn.comment ? `<div class="comment">${escapeHtml(checkIn.comment)}</div>` : ''}
+                    ${checkIn.pages >= 100 ? '<span class="badge">🏆 閱讀達人</span>' : ''}
+                </div>
+            `).join('');
+        }
+
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+
+        function updateStats() {
+            document.getElementById('totalCards').textContent = checkIns.length;
+            
+            const totalPages = checkIns.reduce((sum, c) => sum + (parseInt(c.pages) || 0), 0);
+            document.getElementById('totalPages').textContent = totalPages;
+            
+            const uniqueReaders = new Set(checkIns.map(c => `${c.className}-${c.readerName}`)).size;
+            document.getElementById('totalReaders').textContent = uniqueReaders;
+        }
+
+        document.getElementById('checkInForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            
+            const submitBtn = document.getElementById('submitBtn');
+            submitBtn.disabled = true;
+            submitBtn.textContent = '送出中...';
+            
+            const newCheckIn = {
+                id: Date.now().toString(),
+                className: document.getElementById('className').value,
+                readerName: document.getElementById('readerName').value,
+                bookTitle: document.getElementById('bookTitle').value,
+                author: document.getElementById('author').value,
+                pages: document.getElementById('pages').value,
+                comment: document.getElementById('comment').value,
+                date: new Date().toLocaleDateString('zh-TW'),
+                timestamp: new Date().toISOString()
+            };
+            
+            checkIns.unshift(newCheckIn);
+            const success = await saveAllCheckIns();
+            
+            if (success) {
+                renderCards();
+                updateStats();
+                this.reset();
+                
+                window.scrollTo({
+                    top: document.querySelector('.stats').offsetTop - 20,
+                    behavior: 'smooth'
+                });
+            } else {
+                checkIns.shift();
+            }
+            
+            submitBtn.disabled = false;
+            submitBtn.textContent = '📝 打卡送出';
+        });
+
+        // 初始載入
+        loadCheckIns();
+        
+        // 每10秒自動更新
+        if (hasStorage) {
+            setInterval(loadCheckIns, 10000);
+        }
+    </script>
+</body>
+</html>
